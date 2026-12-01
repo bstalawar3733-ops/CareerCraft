@@ -1,0 +1,28 @@
+/* Resume preview (on screen). The real PDF is built by ReportLab; these mirror its three layouts. */
+.paper-scroll{overflow-x:auto}
+.paper{width:794px;max-width:100%;margin:0 auto;background:#fff;border:1px solid var(--line);padding:44px 52px;color:#111;font-size:13.5px;line-height:1.45;min-height:600px}
+.paper h1{font-size:30px;margin:0 0 4px;letter-spacing:-.01em}
+.paper .contact{color:#555b6e;font-size:12.5px;margin-bottom:10px}
+.paper .sec{margin-top:14px}
+.paper .sec h3{font-size:14.5px;margin:0 0 6px;padding-bottom:3px}
+.paper .entry-r{margin-bottom:9px}
+.paper .row-r{display:flex;justify-content:space-between;gap:12px}
+.paper .sub{color:#555b6e;font-size:12.5px}
+.paper ul{margin:3px 0 0;padding-left:18px}
+.paper li{margin-bottom:1px}
+.paper a{color:inherit;text-decoration:none}
+/* classic */
+.rt-classic{font-family:"Times New Roman",Times,serif;font-size:14.5px}
+.rt-classic header{text-align:center}
+.rt-classic h1{color:#14213d}
+.rt-classic .sec h3{text-transform:uppercase;letter-spacing:.04em;color:#14213d;border-bottom:1px solid #14213d}
+/* modern */
+.rt-modern{font-family:"Helvetica Neue",Arial,sans-serif}
+.rt-modern h1{color:#3b5bdb}
+.rt-modern .sec h3{color:#3b5bdb;border-bottom:2px solid #3b5bdb}
+/* compact */
+.rt-compact{font-family:Arial,Helvetica,sans-serif;font-size:12.5px;padding:36px 42px}
+.rt-compact h1{font-size:26px;color:#14213d}
+.rt-compact .sec{display:grid;grid-template-columns:120px 1fr;gap:14px;border-top:1px solid #c9d0de;padding-top:6px;margin-top:8px}
+.rt-compact .sec h3{color:#14213d;border:0;margin:0}
+@media print{body *{visibility:hidden}.paper,.paper *{visibility:visible}.paper{position:absolute;left:0;top:0;border:0}}
