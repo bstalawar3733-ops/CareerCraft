@@ -1,0 +1,20 @@
+{% extends "app_base.html" %}
+{% block title %}Preview: {{ r.title }}{% endblock %}
+{% block head %}<link href="{{ url_for('static', filename='css/resume.css') }}" rel="stylesheet">{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>{{ r.title }}</h1><p>Preview before you download. The PDF uses the same layout.</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('resume.edit', resume_id=r.id) }}"><i class="bi bi-pencil me-1"></i>Edit</a>
+    <a class="btn btn-primary" href="{{ url_for('resume.pdf', resume_id=r.id, template=slug) }}"><i class="bi bi-download me-1"></i>Download PDF</a>
+  </div>
+</div>
+<div class="btn-group mb-3" role="group" aria-label="Template">
+  {% for t in templates %}<a class="btn btn-sm {{ 'btn-primary' if t.slug == slug else 'btn-outline-secondary' }}" href="{{ url_for('resume.preview', resume_id=r.id, template=t.slug) }}">{{ t.name }}</a>{% endfor %}
+</div>
+<div class="paper-scroll">
+  <article class="paper rt-{{ slug }}">
+    {% include "resume_templates/" ~ slug ~ ".html" %}
+  </article>
+</div>
+{% endblock %}

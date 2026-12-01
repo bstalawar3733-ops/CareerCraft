@@ -1,0 +1,42 @@
+{% extends "app_base.html" %}
+{% block title %}Job roles{% endblock %}
+{% block page %}
+<div class="page-head"><div><h1>Choose your target role</h1><p>We compare your saved skills ({{ skill_count }}) with what the role requires.</p></div></div>
+{% if skill_count == 0 %}
+  <div class="alert alert-warning">You have not added any skills yet. <a href="{{ url_for('user.profile') }}">Add them in your profile</a> so the analysis has something to compare.</div>
+{% endif %}
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="panel">
+      <h2>Available roles</h2>
+      <form method="post" action="{{ url_for('skills.select_role') }}" data-loading="Analyzing…">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="list-group mb-3">
+          {% for role in roles %}
+          <label class="list-group-item d-flex gap-3 align-items-start">
+            <input class="form-check-input mt-1" type="radio" name="role_id" value="{{ role.id }}" {{ 'checked' if selected and selected.id == role.id else '' }}>
+            <span><strong>{{ role.name }}</strong>{% if role.is_custom %} <span class="chip chip-neutral ms-1">Your custom role</span>{% endif %}
+              <span class="d-block small text-muted">{{ role.description or '' }}</span>
+              <span class="d-block small mt-1">{% for s in role.required_skills %}<span class="chip chip-neutral">{{ s.skill_name }}</span>{% endfor %}</span></span>
+          </label>
+          {% else %}<div class="empty">No job roles are available yet. Ask the administrator to add some.</div>{% endfor %}
+        </div>
+        <button class="btn btn-primary" type="submit" {{ 'disabled' if not roles else '' }}>Analyze my skills for this role</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="panel">
+      <h2>Or use your own role</h2>
+      <form method="post" action="{{ url_for('skills.select_role') }}" data-validate data-loading="Analyzing…">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-3"><label class="form-label" for="custom_name">Job role name</label><input class="form-control" id="custom_name" name="custom_name" maxlength="100" required placeholder="Backend Intern"></div>
+        <div class="mb-3"><label class="form-label" for="custom_text">Job description or required skills</label>
+          <textarea class="form-control" id="custom_text" name="custom_text" rows="8" maxlength="6000" required placeholder="Paste a job description, or type skills like: Python, Django, PostgreSQL, Git"></textarea>
+          <div class="form-text">We pick out the skills we recognise. If you list skills separated by commas, we use them as typed.</div></div>
+        <button class="btn btn-outline-primary" type="submit">Use this role</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

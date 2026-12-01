@@ -1,0 +1,121 @@
+{# Shared by the Profile page and the Resume builder. Expects the variable r. #}
+{% macro ai_area(label, section='bullets', help='') -%}
+  <div class="ai-wrap">
+    <div class="d-flex justify-content-between align-items-end mb-1">
+      <label class="form-label mb-0">{{ label }}</label>
+      <span>
+        <button type="button" class="btn btn-outline-primary btn-sm" data-ai="{{ section }}"><i class="bi bi-magic me-1"></i>Improve wording</button>
+        <button type="button" class="btn btn-link btn-sm d-none" data-undo>Undo</button>
+      </span>
+    </div>
+    {{ caller() }}
+    <div class="ai-note mt-1">{{ help }}</div>
+  </div>
+{%- endmacro %}
+
+<div class="alert {{ 'alert-info' if ai_enabled else 'alert-warning' }} small py-2">
+  {% if ai_enabled %}<i class="bi bi-stars me-1"></i><strong>AI assistance is on.</strong> “Improve wording” uses the AI service. It only rephrases what you wrote.
+  {% else %}<i class="bi bi-info-circle me-1"></i><strong>AI assistance is off</strong> (no AI API key is configured). “Improve wording” uses built-in rules for tidying sentences. Everything else works normally.{% endif %}
+</div>
+
+<div class="builder-section">
+  <h2 class="mb-3">Personal information</h2>
+  <div class="row g-3">
+    <div class="col-md-6"><label class="form-label" for="full_name">Full name</label><input class="form-control" id="full_name" name="full_name" value="{{ r.full_name }}" required minlength="2" maxlength="100"></div>
+    <div class="col-md-6"><label class="form-label" for="email">Email</label><input class="form-control" type="email" id="email" name="email" value="{{ r.email }}" required maxlength="120"></div>
+    <div class="col-md-6"><label class="form-label" for="phone">Phone</label><input class="form-control" id="phone" name="phone" value="{{ r.phone }}" maxlength="20" placeholder="+91 98765 43210"></div>
+    <div class="col-md-6"><label class="form-label" for="location">Location</label><input class="form-control" id="location" name="location" value="{{ r.location }}" maxlength="120" placeholder="City, State"></div>
+    <div class="col-md-6"><label class="form-label" for="linkedin">LinkedIn URL</label><input class="form-control" id="linkedin" name="linkedin" value="{{ r.linkedin }}" maxlength="255" placeholder="https://linkedin.com/in/yourname"></div>
+    <div class="col-md-6"><label class="form-label" for="github">GitHub URL</label><input class="form-control" id="github" name="github" value="{{ r.github }}" maxlength="255" placeholder="https://github.com/yourname"></div>
+  </div>
+</div>
+
+<div class="builder-section">
+  <h2 class="mb-3">Professional summary</h2>
+  {% call ai_area('Summary', section='summary', help='Leave it empty and press Improve wording to draft a short summary from your education and skills.') %}
+    <textarea class="form-control" name="summary" id="summary" rows="4" maxlength="1500">{{ r.summary }}</textarea>
+  {% endcall %}
+</div>
+
+<div class="builder-section">
+  <div class="d-flex justify-content-between align-items-center"><h2>Educational qualifications</h2><button type="button" class="btn btn-outline-primary btn-sm" data-add="education"><i class="bi bi-plus-lg me-1"></i>Add education</button></div>
+  <div id="edu-list"></div><div class="empty-hint small text-muted mt-2">No education added yet.</div>
+</div>
+
+<div class="builder-section">
+  <h2 class="mb-3">Skills</h2>
+  <div class="row g-3">
+    <div class="col-md-7"><label class="form-label" for="technical_skills">Technical skills</label><textarea class="form-control" id="technical_skills" name="technical_skills" rows="3" maxlength="1500" placeholder="Python, SQL, Flask, Git">{{ r.technical_skills_text }}</textarea><div class="form-text">Separate skills with commas. These are used for your skill gap analysis.</div></div>
+    <div class="col-md-5"><label class="form-label" for="soft_skills">Soft skills</label><textarea class="form-control" id="soft_skills" name="soft_skills" rows="3" maxlength="1000" placeholder="Communication, Teamwork">{{ r.soft_skills_text }}</textarea></div>
+  </div>
+</div>
+
+<div class="builder-section">
+  <div class="d-flex justify-content-between align-items-center"><h2>Projects</h2><button type="button" class="btn btn-outline-primary btn-sm" data-add="projects"><i class="bi bi-plus-lg me-1"></i>Add project</button></div>
+  <div id="proj-list"></div><div class="empty-hint small text-muted mt-2">No projects added yet.</div>
+</div>
+
+<div class="builder-section">
+  <div class="d-flex justify-content-between align-items-center"><h2>Internships</h2><button type="button" class="btn btn-outline-primary btn-sm" data-add="internships"><i class="bi bi-plus-lg me-1"></i>Add internship</button></div>
+  <div id="intern-list"></div><div class="empty-hint small text-muted mt-2">No internships added yet.</div>
+</div>
+
+<div class="builder-section">
+  <div class="d-flex justify-content-between align-items-center"><h2>Work experience</h2><button type="button" class="btn btn-outline-primary btn-sm" data-add="experience"><i class="bi bi-plus-lg me-1"></i>Add experience</button></div>
+  <div id="exp-list"></div><div class="empty-hint small text-muted mt-2">No work experience added yet. Skip this if you have none.</div>
+</div>
+
+<div class="builder-section">
+  <div class="d-flex justify-content-between align-items-center"><h2>Certifications</h2><button type="button" class="btn btn-outline-primary btn-sm" data-add="certs"><i class="bi bi-plus-lg me-1"></i>Add certification</button></div>
+  <div id="cert-list"></div><div class="empty-hint small text-muted mt-2">No certifications added yet.</div>
+</div>
+
+<div class="builder-section">
+  <h2 class="mb-3">Achievements and languages</h2>
+  <div class="row g-3">
+    <div class="col-md-7">
+      {% call ai_area('Achievements', help='One achievement per line.') %}
+        <textarea class="form-control" name="achievements" rows="4" maxlength="3000">{{ r.achievements_text }}</textarea>
+      {% endcall %}
+    </div>
+    <div class="col-md-5"><label class="form-label" for="languages">Languages</label><textarea class="form-control" id="languages" name="languages" rows="4" maxlength="300" placeholder="English, Hindi, Kannada">{{ r.languages_text }}</textarea><div class="form-text">Separate with commas.</div></div>
+  </div>
+</div>
+
+<template id="tpl-edu"><div class="entry"><div class="row g-2">
+  <div class="col-md-6"><label class="form-label">Institution</label><input class="form-control" name="edu_institution" data-field="institution" maxlength="150"></div>
+  <div class="col-md-6"><label class="form-label">Degree</label><input class="form-control" name="edu_degree" data-field="degree" maxlength="150" placeholder="B.E."></div>
+  <div class="col-md-6"><label class="form-label">Field of study</label><input class="form-control" name="edu_field_of_study" data-field="field_of_study" maxlength="150" placeholder="Information Science and Engineering"></div>
+  <div class="col-4 col-md-2"><label class="form-label">Start year</label><input class="form-control" name="edu_start_year" data-field="start_year" maxlength="10"></div>
+  <div class="col-4 col-md-2"><label class="form-label">End year</label><input class="form-control" name="edu_end_year" data-field="end_year" maxlength="10"></div>
+  <div class="col-4 col-md-2"><label class="form-label">CGPA / %</label><input class="form-control" name="edu_grade" data-field="grade" maxlength="30"></div>
+</div><button type="button" class="btn btn-link btn-sm text-danger px-0 mt-2" data-remove><i class="bi bi-trash me-1"></i>Remove</button></div></template>
+
+<template id="tpl-proj"><div class="entry"><div class="row g-2">
+  <div class="col-md-6"><label class="form-label">Project title</label><input class="form-control" name="proj_title" data-field="title" maxlength="150"></div>
+  <div class="col-md-6"><label class="form-label">Technologies used</label><input class="form-control" name="proj_tech_stack" data-field="tech_stack" maxlength="150" placeholder="Python, Flask, MySQL"></div>
+  <div class="col-12"><div class="ai-wrap"><div class="d-flex justify-content-between align-items-end mb-1"><label class="form-label mb-0">What it does and what you did</label><span><button type="button" class="btn btn-outline-primary btn-sm" data-ai="bullets"><i class="bi bi-magic me-1"></i>Improve wording</button> <button type="button" class="btn btn-link btn-sm d-none" data-undo>Undo</button></span></div><textarea class="form-control" name="proj_description" data-field="description" rows="3" maxlength="1500"></textarea><div class="ai-note mt-1"></div></div></div>
+  <div class="col-12"><label class="form-label">Link (optional)</label><input class="form-control" name="proj_link" data-field="link" maxlength="255" placeholder="https://github.com/you/project"></div>
+</div><button type="button" class="btn btn-link btn-sm text-danger px-0 mt-2" data-remove><i class="bi bi-trash me-1"></i>Remove</button></div></template>
+
+<template id="tpl-intern"><div class="entry"><div class="row g-2">
+  <div class="col-md-5"><label class="form-label">Company</label><input class="form-control" name="intern_company" data-field="company" maxlength="150"></div>
+  <div class="col-md-4"><label class="form-label">Role</label><input class="form-control" name="intern_role" data-field="role" maxlength="150"></div>
+  <div class="col-md-3"><label class="form-label">Duration</label><input class="form-control" name="intern_duration" data-field="duration" maxlength="60" placeholder="Jun 2025 - Jul 2025"></div>
+  <div class="col-12"><div class="ai-wrap"><div class="d-flex justify-content-between align-items-end mb-1"><label class="form-label mb-0">What you did</label><span><button type="button" class="btn btn-outline-primary btn-sm" data-ai="bullets"><i class="bi bi-magic me-1"></i>Improve wording</button> <button type="button" class="btn btn-link btn-sm d-none" data-undo>Undo</button></span></div><textarea class="form-control" name="intern_description" data-field="description" rows="3" maxlength="1500"></textarea><div class="ai-note mt-1"></div></div></div>
+</div><button type="button" class="btn btn-link btn-sm text-danger px-0 mt-2" data-remove><i class="bi bi-trash me-1"></i>Remove</button></div></template>
+
+<template id="tpl-exp"><div class="entry"><div class="row g-2">
+  <div class="col-md-5"><label class="form-label">Company</label><input class="form-control" name="exp_company" data-field="company" maxlength="150"></div>
+  <div class="col-md-4"><label class="form-label">Role</label><input class="form-control" name="exp_role" data-field="role" maxlength="150"></div>
+  <div class="col-md-3"><label class="form-label">Duration</label><input class="form-control" name="exp_duration" data-field="duration" maxlength="60"></div>
+  <div class="col-12"><div class="ai-wrap"><div class="d-flex justify-content-between align-items-end mb-1"><label class="form-label mb-0">Responsibilities</label><span><button type="button" class="btn btn-outline-primary btn-sm" data-ai="bullets"><i class="bi bi-magic me-1"></i>Improve wording</button> <button type="button" class="btn btn-link btn-sm d-none" data-undo>Undo</button></span></div><textarea class="form-control" name="exp_description" data-field="description" rows="3" maxlength="1500"></textarea><div class="ai-note mt-1"></div></div></div>
+</div><button type="button" class="btn btn-link btn-sm text-danger px-0 mt-2" data-remove><i class="bi bi-trash me-1"></i>Remove</button></div></template>
+
+<template id="tpl-cert"><div class="entry"><div class="row g-2">
+  <div class="col-md-6"><label class="form-label">Certification name</label><input class="form-control" name="cert_name" data-field="name" maxlength="150"></div>
+  <div class="col-md-4"><label class="form-label">Issued by</label><input class="form-control" name="cert_issuer" data-field="issuer" maxlength="150"></div>
+  <div class="col-md-2"><label class="form-label">Year</label><input class="form-control" name="cert_year" data-field="year" maxlength="10"></div>
+</div><button type="button" class="btn btn-link btn-sm text-danger px-0 mt-2" data-remove><i class="bi bi-trash me-1"></i>Remove</button></div></template>
+
+<script type="application/json" id="init-data">{{ r|tojson }}</script>

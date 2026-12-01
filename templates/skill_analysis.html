@@ -1,0 +1,58 @@
+{% extends "app_base.html" %}
+{% block title %}Skill analysis{% endblock %}
+{% block page %}
+{% if not analysis %}
+<div class="page-head"><div><h1>Skill analysis</h1></div></div>
+<div class="panel"><div class="empty"><i class="bi bi-bar-chart-line"></i><h3>No analysis yet</h3><p class="mb-3">Choose a job role and we will compare it with your skills.</p><a class="btn btn-primary btn-sm" href="{{ url_for('skills.job_roles') }}">Choose a job role</a></div></div>
+{% else %}
+<div class="page-head">
+  <div><h1>{{ analysis.role_name }}</h1><p>Analysis from {{ analysis.created_at|dt('%d %b %Y, %H:%M') }}</p></div>
+  <div class="d-flex gap-2 flex-wrap">
+    <form method="post" action="{{ url_for('skills.run') }}" data-loading="Updating…"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-secondary" type="submit"><i class="bi bi-arrow-repeat me-1"></i>Re-run with my current skills</button></form>
+    <a class="btn btn-outline-secondary" href="{{ url_for('skills.job_roles') }}">Change role</a>
+  </div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="stat"><div class="label">Skill match</div><div class="value">{{ '%g' % analysis.match_percentage }}%</div>
+    <div class="progress mt-2"><div class="progress-bar" style="width:{{ analysis.match_percentage }}%"></div></div></div></div>
+  <div class="col-6 col-md-4"><div class="stat"><div class="label">Matching skills</div><div class="value">{{ analysis.matched_skills|length }} <span class="fs-6 text-muted">of {{ analysis.total_required }}</span></div></div></div>
+  <div class="col-6 col-md-4"><div class="stat"><div class="label">Missing skills</div><div class="value">{{ analysis.missing_skills|length }}</div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-5"><div class="panel h-100"><h2>Matched and missing</h2><div class="chart-box"><canvas id="doughnut" aria-label="Matched versus missing skills"></canvas></div>
+    <p class="small text-muted mt-3 mb-0">Match percentage = matching required skills &divide; total required skills &times; 100. Skills you have that this role does not ask for are not counted.</p></div></div>
+  <div class="col-lg-7">
+    <div class="panel mb-3"><h2>Matching skills</h2>
+      {% for s in analysis.matched_skills %}<span class="chip chip-ok"><i class="bi bi-check2 me-1"></i>{{ s }}</span>{% else %}<p class="text-muted mb-0">None of the required skills match yet.</p>{% endfor %}</div>
+    <div class="panel mb-3"><h2>Missing skills</h2>
+      {% for s in analysis.missing_skills %}<span class="chip chip-miss">{{ s }}</span>{% else %}<p class="text-muted mb-0">You have every skill this role requires.</p>{% endfor %}
+      {% if analysis.missing_skills %}
+        <form method="post" action="{{ url_for('skills.generate_recs', analysis_id=analysis.id) }}" class="mt-2" data-loading="Preparing your plan…">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-primary" type="submit"><i class="bi bi-mortarboard me-1"></i>{{ 'Refresh' if analysis.recommendations else 'Get' }} learning recommendations</button>
+          {% if analysis.recommendations %}<a class="btn btn-outline-secondary ms-1" href="{{ url_for('skills.recommendations_view', analysis_id=analysis.id) }}">View saved</a>{% endif %}
+        </form>
+      {% endif %}</div>
+    {% if extra %}<div class="panel"><h2>Other skills you have</h2>{% for s in extra %}<span class="chip chip-neutral">{{ s }}</span>{% endfor %}<p class="small text-muted mb-0 mt-1">These are not part of this role's requirements.</p></div>{% endif %}
+  </div>
+</div>
+{% if history|length > 1 %}
+<div class="panel mt-3"><h2>Previous analyses</h2>
+  <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Role</th><th>Match</th><th>Date</th><th></th></tr></thead><tbody>
+  {% for h in history %}<tr><td>{{ h.role_name }}</td><td>{{ '%g' % h.match_percentage }}%</td><td>{{ h.created_at|dt('%d %b %Y, %H:%M') }}</td><td class="text-end"><a href="{{ url_for('skills.analysis_view', analysis_id=h.id) }}">{{ 'Viewing' if h.id == analysis.id else 'Open' }}</a></td></tr>{% endfor %}
+  </tbody></table></div></div>
+{% endif %}
+{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if analysis %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('doughnut'), {
+  type: 'doughnut',
+  data: { labels: ['Matched', 'Missing'], datasets: [{ data: [{{ analysis.matched_skills|length }}, {{ analysis.missing_skills|length }}], backgroundColor: ['#1b8a5a', '#d9534f'], borderWidth: 0 }] },
+  options: { maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "app_base.html" %}
+{% block title %}Recommendations{% endblock %}
+{% block page %}
+{% if not analysis %}
+<div class="page-head"><div><h1>Learning recommendations</h1></div></div>
+<div class="panel"><div class="empty"><i class="bi bi-mortarboard"></i><h3>Nothing to recommend yet</h3><p class="mb-3">Run a skill analysis first. Recommendations are made for the skills you are missing.</p><a class="btn btn-primary btn-sm" href="{{ url_for('skills.job_roles') }}">Choose a job role</a></div></div>
+{% else %}
+<div class="page-head"><div><h1>Learning recommendations</h1><p>For {{ analysis.role_name }}, from your analysis on {{ analysis.created_at|dt }}.</p></div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('skills.analysis_view', analysis_id=analysis.id) }}">Back to analysis</a></div>
+{% if not analysis.missing_skills %}
+  <div class="panel"><div class="empty"><i class="bi bi-check-circle"></i><h3>No missing skills</h3><p class="mb-0">You match every required skill for this role.</p></div></div>
+{% elif not analysis.recommendations %}
+  <div class="panel"><div class="empty"><i class="bi bi-mortarboard"></i><h3>No recommendations generated yet</h3>
+    <p>You are missing {{ analysis.missing_skills|length }} skill{{ 's' if analysis.missing_skills|length != 1 }}.</p>
+    <form method="post" action="{{ url_for('skills.generate_recs', analysis_id=analysis.id) }}" data-loading="Preparing your plan…"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary btn-sm" type="submit">Generate recommendations</button></form></div></div>
+{% else %}
+  <p class="small text-muted">{{ 'Written with AI from your analysis. Check the resources yourself before relying on them.' if analysis.recommendations[0].source == 'ai' else 'Prepared with built-in guidance. Add an AI key to get advice tailored to your profile.' }} Resources are suggestions only; nothing here marks a course as completed.</p>
+  <div class="row g-3">
+  {% for rec in analysis.recommendations %}
+    <div class="col-lg-6"><div class="panel h-100">
+      <h2 class="mb-2">{{ rec.skill_name }}</h2>
+      <p class="mb-2"><strong>Why it matters.</strong> {{ rec.why_important }}</p>
+      <p class="mb-2"><strong>What to learn.</strong> {{ rec.what_to_learn }}</p>
+      <p class="mb-2"><strong>Beginner project.</strong> {{ rec.project_idea }}</p>
+      <div><strong>Resources</strong><ul class="mb-0 mt-1">
+        {% for res in rec.resources %}<li>{% if res.url %}<a href="{{ res.url }}" target="_blank" rel="noopener noreferrer">{{ res.title }}</a>{% else %}{{ res.title }}{% endif %}</li>{% endfor %}
+      </ul></div>
+    </div></div>
+  {% endfor %}
+  </div>
+{% endif %}
+{% endif %}
+{% endblock %}

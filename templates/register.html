@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Create account{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="container">
+  <div class="auth-card">
+    <h1 class="h4">Create your account</h1>
+    <p class="text-muted">It takes a minute. You can start building a resume right after.</p>
+    <form method="post" data-validate data-loading="Creating account…">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="mb-3">
+        <label class="form-label" for="full_name">Full name</label>
+        <input class="form-control" id="full_name" name="full_name" value="{{ form.full_name }}" required minlength="2" maxlength="100" autocomplete="name">
+        <div class="invalid-feedback">Enter your full name.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="email">Email</label>
+        <input class="form-control" type="email" id="email" name="email" value="{{ form.email }}" required maxlength="120" autocomplete="email">
+        <div class="invalid-feedback">Enter a valid email address.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="password">Password</label>
+        <input class="form-control" type="password" id="password" name="password" required minlength="8" pattern="(?=.*[A-Za-z])(?=.*[0-9]).{8,}" autocomplete="new-password">
+        <div class="form-text">At least 8 characters with a letter and a number.</div>
+        <div class="invalid-feedback">Use at least 8 characters, including a letter and a number.</div>
+      </div>
+      <div class="mb-3">
+        <label class="form-label" for="confirm_password">Confirm password</label>
+        <input class="form-control" type="password" id="confirm_password" name="confirm_password" required data-match="#password" autocomplete="new-password">
+        <div class="invalid-feedback">The passwords must match.</div>
+      </div>
+      <button class="btn btn-primary w-100" type="submit">Create account</button>
+    </form>
+    <p class="text-center small mt-3 mb-0">Already registered? <a href="{{ url_for('auth.login') }}">Log in</a></p>
+  </div>
+</div></section>
+{% endblock %}
+{% block footer %}{% endblock %}

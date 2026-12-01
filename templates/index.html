@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Build an honest resume, find your skill gaps{% endblock %}
+{% block content %}
+<section class="hero" id="home">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <h1>Write a resume you can stand behind, then close the skill gap</h1>
+        <p class="lead mt-3">CareerCraft turns the details you enter into a clean, ATS-friendly resume, and compares your skills with the role you want so you know exactly what to learn next.</p>
+        <div class="d-flex flex-wrap gap-2 mt-4">
+          <a class="btn btn-primary btn-lg" href="{{ url_for('resume.new') if current_user.is_authenticated and current_user.role != 'admin' else url_for('auth.register') }}">Start building resume</a>
+          <a class="btn btn-outline-secondary btn-lg" href="#how-it-works">See how it works</a>
+        </div>
+        <p class="small text-muted mt-3 mb-0">Free for students. The AI only rewords what you write. It never adds experience you do not have.</p>
+      </div>
+      <div class="col-lg-6">
+        <div class="sample" aria-label="Example skill analysis">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div><strong class="text-navy">Example: Python Developer</strong><div class="small text-muted">A student with Python, SQL and Java</div></div>
+            <span class="chip chip-neutral">2 of 5 required skills</span>
+          </div>
+          <div class="skill"><span>Python</span><span class="chip chip-ok mb-0">Matched</span></div>
+          <div class="skill"><span>SQL</span><span class="chip chip-ok mb-0">Matched</span></div>
+          <div class="skill"><span>Flask</span><span class="chip chip-miss mb-0">Missing</span></div>
+          <div class="skill"><span>Git</span><span class="chip chip-miss mb-0">Missing</span></div>
+          <div class="skill"><span>REST API</span><span class="chip chip-miss mb-0">Missing</span></div>
+          <div class="small text-muted mt-3">Match = matching required skills &divide; total required skills = 2 &divide; 5 = 40%. Java is not required for this role, so it is not counted.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-title"><h2>Two tools that work together</h2><p>Build the document, then find out what stands between you and the job.</p></div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4"><div class="feature"><i class="bi bi-file-earmark-text"></i><h3>Resume builder</h3><p>Add education, projects, internships, work experience, certifications and more. Add or remove entries as you need.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="feature"><i class="bi bi-magic"></i><h3>Wording help</h3><p>Improve a summary or a project description in one click. You can edit every suggestion before saving.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="feature"><i class="bi bi-layout-text-window"></i><h3>Three templates</h3><p>Preview your resume as Classic, Modern or Compact, then download a properly formatted PDF.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="feature"><i class="bi bi-bar-chart-line"></i><h3>Skill gap analysis</h3><p>Pick a role or paste a job description. See matching and missing skills with a clear percentage.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="feature"><i class="bi bi-search"></i><h3>Resume check</h3><p>Upload a PDF resume to see which sections and keywords it has, plus practical suggestions. It is a guide, not a guarantee.</p></div></div>
+      <div class="col-md-6 col-lg-4"><div class="feature"><i class="bi bi-mortarboard"></i><h3>Learning plan</h3><p>For each missing skill you get why it matters, what to learn and a beginner project to try.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="how-it-works">
+  <div class="container">
+    <div class="section-title"><h2>How it works</h2></div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3"><span class="step-num">1</span><h3 class="h6 mt-3">Create an account</h3><p class="text-muted small mb-0">Register with your email and fill in your profile and skills.</p></div>
+      <div class="col-md-6 col-lg-3"><span class="step-num">2</span><h3 class="h6 mt-3">Build your resume</h3><p class="text-muted small mb-0">Enter your details, improve the wording, preview and download the PDF.</p></div>
+      <div class="col-md-6 col-lg-3"><span class="step-num">3</span><h3 class="h6 mt-3">Choose a target role</h3><p class="text-muted small mb-0">Select one of the roles or paste a job description.</p></div>
+      <div class="col-md-6 col-lg-3"><span class="step-num">4</span><h3 class="h6 mt-3">Learn what is missing</h3><p class="text-muted small mb-0">Follow the recommendations and run the analysis again as you improve.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="about">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-7">
+        <h2>About CareerCraft</h2>
+        <p class="text-muted">CareerCraft is a final-year style college project built with Flask and MySQL. It is meant for students who are writing their first resume and are not sure which skills employers expect.</p>
+        <p class="text-muted mb-0">Everything on your resume comes from you. The AI helps with wording only, and if no AI service is configured the site uses built-in rules instead, so it always works.</p>
+      </div>
+      <div class="col-lg-5">
+        <div class="panel">
+          <h2 class="h6">Ready to start?</h2>
+          <p class="text-muted small">Create a free account and build your first resume in a few minutes.</p>
+          <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Create account</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "app_base.html" %}
+{% block title %}{{ 'Edit resume' if r.id else 'Build a resume' }}{% endblock %}
+{% block page %}
+<div class="page-head">
+  <div><h1>{{ 'Edit resume' if r.id else 'Build a resume' }}</h1><p>Pre-filled from your profile. Changes here only affect this resume unless you tick the box at the bottom.</p></div>
+  <div class="d-flex flex-wrap gap-2">
+    {% if r.id %}<a class="btn btn-outline-secondary btn-sm" href="{{ url_for('resume.edit', resume_id=r.id, from_profile=1) }}"><i class="bi bi-arrow-repeat me-1"></i>Reload from profile</a>{% endif %}
+    <button type="button" class="btn btn-outline-secondary btn-sm" id="improve-all"><i class="bi bi-magic me-1"></i>Improve all descriptions</button>
+  </div>
+</div>
+
+<form method="post" data-validate data-loading="Saving resume…" id="resume-form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="builder-section">
+    <h2 class="mb-3">Resume title and template</h2>
+    <div class="mb-3">
+      <label class="form-label" for="title">Resume title</label>
+      <input class="form-control" id="title" name="title" value="{{ r.title }}" maxlength="120" placeholder="For example: Python Developer resume">
+      <div class="form-text">Only you see this. It helps you tell your resumes apart.</div>
+    </div>
+    <div class="row g-2">
+      {% for t in templates %}
+      <div class="col-md-4">
+        <input type="radio" class="btn-check" name="template" id="tpl-{{ t.slug }}" value="{{ t.slug }}" {{ 'checked' if r.template == t.slug else '' }} required>
+        <label class="tpl-option" for="tpl-{{ t.slug }}"><strong>{{ t.name }}</strong><div class="small text-muted">{{ t.description }}</div></label>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  {% include "_profile_fields.html" %}
+
+  <div class="sticky-actions">
+    <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="update_profile" name="update_profile" value="1"><label class="form-check-label small" for="update_profile">Also save these details to my profile</label></div>
+    <div class="d-flex gap-2"><button class="btn btn-primary" type="submit"><i class="bi bi-check2 me-1"></i>Save resume</button><a class="btn btn-outline-secondary" href="{{ url_for('resume.my_resumes') }}">Cancel</a></div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}{% include "_builder_scripts.html" %}{% endblock %}

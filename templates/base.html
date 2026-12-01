@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}CareerCraft{% endblock %} | CareerCraft – AI Resume Builder &amp; Skill Gap Analyzer</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%2314213d'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='white' font-family='Arial' font-weight='700'%3EC%3C/text%3E%3C/svg%3E">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+  {% block head %}{% endblock %}
+</head>
+<body>
+{% macro brand(href) -%}
+  <a class="brand" href="{{ href }}"><span class="brand-mark">C</span><span class="brand-text">Career<span>Craft</span></span></a>
+{%- endmacro %}
+
+{% macro flashes() -%}
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      {% set cat = 'danger' if category == 'error' else ('info' if category == 'message' else category) %}
+      <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+        <i class="bi {{ {'success':'bi-check-circle','danger':'bi-exclamation-circle','warning':'bi-exclamation-triangle','info':'bi-info-circle'}[cat] }} me-1"></i>{{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+{%- endmacro %}
+
+{% block body %}
+<nav class="site-nav navbar navbar-expand-lg">
+  <div class="container">
+    {{ brand(url_for('user.index')) }}
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#siteMenu" aria-label="Menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="siteMenu">
+      <ul class="navbar-nav mx-lg-auto">
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('user.index') }}">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('user.index') }}#features">Features</a></li>
+        <li class="nav-item"><a class="nav-link" href="{{ url_for('user.index') }}#about">About</a></li>
+      </ul>
+      <div class="d-flex gap-2 pb-2 pb-lg-0">
+        {% if current_user.is_authenticated %}
+          <a class="btn btn-primary btn-sm" href="{{ url_for('admin.dashboard') if current_user.role == 'admin' else url_for('user.dashboard') }}">Go to dashboard</a>
+        {% else %}
+          <a class="btn btn-outline-secondary btn-sm" href="{{ url_for('auth.login') }}">Login</a>
+          <a class="btn btn-primary btn-sm" href="{{ url_for('auth.register') }}">Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+<div class="container mt-3">{{ flashes() }}</div>
+{% block content %}{% endblock %}
+{% block footer %}
+<footer class="site-footer" id="contact">
+  <div class="container">
+    <div class="row g-4">
+      <div class="col-md-5">
+        {{ brand(url_for('user.index')) }}
+        <p class="mt-3 mb-0 small">A college project that helps students write honest resumes and see which skills they still need for the role they want.</p>
+      </div>
+      <div class="col-6 col-md-3">
+        <h6>Explore</h6>
+        <ul class="list-unstyled small mb-0">
+          <li><a href="{{ url_for('user.index') }}#features">Features</a></li>
+          <li><a href="{{ url_for('user.index') }}#about">About</a></li>
+          <li><a href="{{ url_for('auth.login') }}">Login</a></li>
+          <li><a href="{{ url_for('auth.register') }}">Register</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-md-4">
+        <h6>Contact</h6>
+        <p class="small mb-0"><i class="bi bi-envelope me-1"></i><a href="mailto:{{ contact_email }}">{{ contact_email }}</a></p>
+      </div>
+    </div>
+    <hr class="border-secondary mt-4">
+    <p class="small mb-0">&copy; {{ year }} CareerCraft. Built as a college major project.</p>
+  </div>
+</footer>
+{% endblock %}
+{% endblock %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

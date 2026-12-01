@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<section class="auth-wrap"><div class="container"><div class="auth-card text-center">
+  <div class="text-muted fw-semibold">Error {{ code }}</div>
+  <h1 class="h3 mt-1">{{ title }}</h1>
+  <p class="text-muted">{{ message }}</p>
+  <a class="btn btn-primary" href="{{ url_for('user.index') }}">Back to home</a>
+</div></div></section>
+{% endblock %}
+{% block footer %}{% endblock %}

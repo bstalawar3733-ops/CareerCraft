@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block body %}
+{% set ep = request.endpoint or '' %}
+{% macro link(endpoint, icon, label, also=[]) -%}
+  <a class="side-link {{ 'active' if ep == endpoint or ep.startswith(endpoint + '_') or ep in also else '' }}" href="{{ url_for(endpoint) }}"><i class="bi {{ icon }}"></i>{{ label }}</a>
+{%- endmacro %}
+<div class="app-shell">
+  <aside class="sidebar offcanvas-lg offcanvas-start" id="sidebar" tabindex="-1" aria-label="Main navigation">
+    <div class="d-flex justify-content-between align-items-center">
+      {{ brand(url_for('admin.dashboard') if current_user.role == 'admin' else url_for('user.dashboard')) }}
+      <button type="button" class="btn-close d-lg-none me-3" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close"></button>
+    </div>
+    <nav class="side-nav">
+      {% if current_user.role == 'admin' %}
+        <div class="group">Administration</div>
+        {{ link('admin.dashboard', 'bi-speedometer2', 'Dashboard') }}
+        {{ link('admin.users', 'bi-people', 'Users', ['admin.user_detail']) }}
+        {{ link('admin.roles', 'bi-briefcase', 'Job roles', ['admin.role_edit']) }}
+        {{ link('admin.analyses', 'bi-clipboard-data', 'Analysis records') }}
+        {{ link('admin.system', 'bi-gear', 'System') }}
+      {% else %}
+        <div class="group">Overview</div>
+        {{ link('user.dashboard', 'bi-grid', 'Dashboard') }}
+        {{ link('user.profile', 'bi-person', 'Profile') }}
+        <div class="group">Resume</div>
+        {{ link('resume.new', 'bi-file-earmark-plus', 'Build a resume', ['resume.edit']) }}
+        {{ link('resume.my_resumes', 'bi-folder2-open', 'My resumes', ['resume.preview']) }}
+        {{ link('resume.upload', 'bi-upload', 'Upload and analyze') }}
+        <div class="group">Career</div>
+        {{ link('skills.job_roles', 'bi-bullseye', 'Job roles') }}
+        {{ link('skills.analysis', 'bi-bar-chart-line', 'Skill analysis') }}
+        {{ link('skills.recommendations', 'bi-mortarboard', 'Recommendations') }}
+      {% endif %}
+    </nav>
+    <div class="side-user">
+      <div class="d-flex align-items-center gap-2 mb-2">
+        <span class="avatar">{{ current_user.full_name[:1]|upper }}</span>
+        <div class="small lh-sm"><strong class="d-block text-truncate" style="max-width:150px">{{ current_user.full_name }}</strong><span class="text-muted">{{ 'Administrator' if current_user.role == 'admin' else 'Student' }}</span></div>
+      </div>
+      <form method="post" action="{{ url_for('auth.logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-outline-secondary btn-sm w-100" type="submit"><i class="bi bi-box-arrow-right me-1"></i>Log out</button>
+      </form>
+    </div>
+  </aside>
+  <div class="app-main">
+    <div class="app-topbar d-lg-none d-flex align-items-center gap-3">
+      <button class="btn btn-outline-secondary btn-sm" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebar" aria-controls="sidebar" aria-label="Open menu"><i class="bi bi-list"></i></button>
+      {{ brand(url_for('user.index')) }}
+    </div>
+    <main class="page">
+      {{ flashes() }}
+      {% block page %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}
