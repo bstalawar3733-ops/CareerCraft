@@ -40,6 +40,8 @@ def seed_database():
 def create_app():
     app = Flask(__name__)
     app.config.from_object(Config)
+    print("CareerCraft DATABASE_URL present:", bool(os.getenv("DATABASE_URL")))
+    print("CareerCraft DB target:", app.config["SQLALCHEMY_DATABASE_URI"].rsplit("@", 1)[-1])
     if not app.config["SECRET_KEY"]:
         raise RuntimeError("SECRET_KEY is missing. Copy .env.example to .env and set SECRET_KEY "
                            "(see README, step 5).")
